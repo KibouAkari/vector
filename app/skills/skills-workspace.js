@@ -29,6 +29,7 @@ export default function SkillsWorkspace() {
     [preview, setPreview] = useState(false),
     [search, setSearch] = useState("");
   const editorOrigin = useRef(null),
+    searchRef = useRef(null),
     scopeRef = useRef("");
   const epoch = useRef(0);
   const endpoint = project ? `/api/projects/${project}/skills` : "/api/skills";
@@ -81,6 +82,7 @@ export default function SkillsWorkspace() {
   async function update(body) {
     if (busy) return;
     const id = epoch.current;
+    let saved = false;
     setBusy(true);
     setError("");
     try {
@@ -91,14 +93,15 @@ export default function SkillsWorkspace() {
       });
       const data = await response.json();
       if (!response.ok) throw Error(data.error || "Skill was not saved.");
+      saved = true;
       if (id === epoch.current) {
-        setEditing(null);
         await load();
       }
     } catch (e) {
       if (id === epoch.current) setError(e.message);
     } finally {
       setBusy(false);
+      if (saved && id === epoch.current) setEditing(null);
     }
   }
   const families = new Map();
@@ -158,6 +161,7 @@ export default function SkillsWorkspace() {
           <Search size={15} />
           <input
             type="search"
+            ref={searchRef}
             placeholder="Search skills"
             aria-label="Search skills"
             value={search}
@@ -291,7 +295,8 @@ export default function SkillsWorkspace() {
           description="Save a draft. Review its exact content before activation."
           onCloseAutoFocus={(event) => {
             event.preventDefault();
-            editorOrigin.current?.focus();
+            const origin = editorOrigin.current;
+            (origin?.isConnected && !origin.disabled ? origin : searchRef.current)?.focus();
           }}
         >
           <div className="vc-editor-tabs" role="group" aria-label="Editor view">

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-28 — Skill review follow-up for PR #148
+
+Keep the skill editor open until its post-save refresh settles and restore focus
+to the origin or search. Report an import's refresh failure without repeating the
+import. Allow unavailable selected skill versions to be unchecked, including
+when the skills list cannot load; do not substitute versions.
+
+Source checks: 42 targeted skill, chat and privacy tests pass. The existing
+attachment presentation fix is covered by its scoped-style regression check.
+Browser interaction for this follow-up and deployment are not verified.
+
 ## 2026-11-28 — Review corrections for PR #148
 
 Keep the open conversation's server title independent of filtered history and

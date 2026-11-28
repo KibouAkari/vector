@@ -33,8 +33,12 @@ export default function SkillImport({ projectId, onImported }) {
         setPreview(null);
         setUrl("");
         setAccepted(false);
-        setOpen(false);
-        await onImported?.();
+        try {
+          await onImported?.();
+          setOpen(false);
+        } catch {
+          setError("Skill imported, but the library could not be refreshed. Close this dialog and reload the page.");
+        }
       }
     } catch (error) {
       setError(error.message);

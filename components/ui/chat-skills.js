@@ -10,7 +10,8 @@ export default function ChatSkills({
   inline = false,
 }) {
   const [skills, setSkills] = useState([]),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [loaded, setLoaded] = useState(false);
   useEffect(() => {
     let active = true;
     fetch("/api/skills", { cache: "no-store" })
@@ -19,7 +20,10 @@ export default function ChatSkills({
         return response.json();
       })
       .then((data) => {
-        if (active) setSkills(data.skills.filter((s) => s.status === "active"));
+        if (active) {
+          setSkills(data.skills.filter((s) => s.status === "active"));
+          setLoaded(true);
+        }
       })
       .catch((e) => {
         if (active) setError(e.message);
@@ -31,6 +35,18 @@ export default function ChatSkills({
   const list = (
     <div className={inline ? "vc-skills-list" : "chat-skill-menu"}>
       {error && <p role="alert">{error}</p>}
+      {(loaded || error) &&
+        selected.filter((id) => !skills.some((skill) => skill.id === id)).map((id) => (
+          <label key={id}>
+            <input
+              type="checkbox"
+              checked
+              disabled={disabled}
+              onChange={() => onSelection(selected.filter((item) => item !== id))}
+            />
+            {loaded ? "Unavailable skill" : "Selected skill"} ({id}) — uncheck to remove
+          </label>
+        ))}
       {skills.length ? (
         skills.map((skill) => (
           <div key={skill.id}>
@@ -65,9 +81,9 @@ export default function ChatSkills({
             )}
           </div>
         ))
-      ) : (
+      ) : loaded ? (
         <p>No active chat skills.</p>
-      )}
+      ) : null}
       <a href="/skills">Manage skills →</a>
     </div>
   );
